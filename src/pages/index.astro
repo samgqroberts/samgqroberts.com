@@ -7,10 +7,6 @@ import { SITE_URL } from '../site';
 const posts = await getPublishedPosts();
 ---
 
-<Layout
-  title="Home"
-  description="Sam Roberts' personal website"
-  url={SITE_URL}
->
+<Layout title="Home" description="Sam Roberts' personal website" url={SITE_URL}>
   <TopicList posts={posts} />
 </Layout>

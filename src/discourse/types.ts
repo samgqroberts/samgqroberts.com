@@ -1,5 +1,3 @@
-/* eslint-disable camelcase */
-
 /**
  * These types are INCOMPLETE! They only have what is necessary for this application to run.
  */

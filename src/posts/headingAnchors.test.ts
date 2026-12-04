@@ -35,7 +35,8 @@ type Transform = {
   getHeadingSlug: (text: string) => string;
   addHeadingAnchors: (cooked: string, topicSlug: string) => string;
 };
-const load = async (): Promise<Transform> => import(/* @vite-ignore */ MODULE_PATH);
+const load = async (): Promise<Transform> =>
+  import(/* @vite-ignore */ MODULE_PATH);
 
 function normalize(html: string): string {
   return canonBlocks(cheerio.load(html, null, false).root()[0]).join('\n');
@@ -62,17 +63,41 @@ const anchor = (topic: string, slug: string) =>
 
 describe('getHeadingSlug (pending: src/posts/headingAnchors.ts not implemented yet)', () => {
   const cases: Array<[string, string, string]> = [
-    ['lowercases and joins words with hyphens', 'Where We Started', 'where-we-started'],
+    [
+      'lowercases and joins words with hyphens',
+      'Where We Started',
+      'where-we-started'
+    ],
     ['drops digits', 'Step 1 Set up', 'step--set-up'],
-    ['drops punctuation without collapsing the resulting hyphens', 'Step 1: Set up', 'step--set-up'],
+    [
+      'drops punctuation without collapsing the resulting hyphens',
+      'Step 1: Set up',
+      'step--set-up'
+    ],
     ['drops apostrophes and question marks', "What's new?", 'whats-new'],
-    ['drops typographic apostrophes', 'Fine, I’ll build my own crossterm', 'fine-ill-build-my-own-crossterm'],
-    ['drops parentheses and bangs', '(Some) Rust can run in the browser!', 'some-rust-can-run-in-the-browser'],
+    [
+      'drops typographic apostrophes',
+      'Fine, I’ll build my own crossterm',
+      'fine-ill-build-my-own-crossterm'
+    ],
+    [
+      'drops parentheses and bangs',
+      '(Some) Rust can run in the browser!',
+      'some-rust-can-run-in-the-browser'
+    ],
     ['an ampersand leaves two hyphens', 'Time & Energy', 'time--energy'],
     ['existing hyphens are dropped, not preserved', 'well-known', 'wellknown'],
     ['non-ASCII letters are dropped', 'Café naïve', 'caf-nave'],
-    ['only the ASCII space becomes a hyphen; newline/tab/nbsp are dropped', 'a\nb\tc d', 'abcd'],
-    ['leading/trailing spaces become leading/trailing hyphens (no trimming)', ' Hi ', '-hi-'],
+    [
+      'only the ASCII space becomes a hyphen; newline/tab/nbsp are dropped',
+      'a\nb\tc d',
+      'abcd'
+    ],
+    [
+      'leading/trailing spaces become leading/trailing hyphens (no trimming)',
+      ' Hi ',
+      '-hi-'
+    ],
     ['all-digit heading yields the empty string', '2024', ''],
     ['empty string stays empty', '', '']
   ];
@@ -91,7 +116,8 @@ describe('getHeadingSlug (pending: src/posts/headingAnchors.ts not implemented y
       'Über-cool 100% ready',
       'Tab\there'
     ];
-    for (const text of corpus) expect(getHeadingSlug(text)).toBe(legacyGetHeadingSlug(text));
+    for (const text of corpus)
+      expect(getHeadingSlug(text)).toBe(legacyGetHeadingSlug(text));
   });
 });
 
@@ -103,14 +129,21 @@ describe('addHeadingAnchors (pending: src/posts/headingAnchors.ts not implemente
 
   it('adds id and a trailing anchor to a top-level heading', async () => {
     expect(await run('<h2>Where we started</h2>')).toBe(
-      normalize(`<h2 id="where-we-started">Where we started${anchor('my-post', 'where-we-started')}</h2>`)
+      normalize(
+        `<h2 id="where-we-started">Where we started${anchor('my-post', 'where-we-started')}</h2>`
+      )
     );
   });
 
   it('keeps the Discourse <a name class="anchor"> inside the heading and appends ours AFTER it; slug ignores it', async () => {
     const input =
       '<h2><a name="p-41-where-we-started-1" class="anchor" href="#p-41-where-we-started-1"></a>Where we started</h2>';
-    expect(await run(input, 'adapting-my-rust-terminal-ui-game-to-run-in-the-browser')).toBe(
+    expect(
+      await run(
+        input,
+        'adapting-my-rust-terminal-ui-game-to-run-in-the-browser'
+      )
+    ).toBe(
       normalize(
         `<h2 id="where-we-started"><a name="p-41-where-we-started-1" class="anchor" href="#p-41-where-we-started-1"></a>Where we started${anchor(
           'adapting-my-rust-terminal-ui-game-to-run-in-the-browser',
@@ -121,9 +154,13 @@ describe('addHeadingAnchors (pending: src/posts/headingAnchors.ts not implemente
   });
 
   it('handles every heading level h1-h6', async () => {
-    const input = [1, 2, 3, 4, 5, 6].map((n) => `<h${n}>Level</h${n}>`).join('\n');
+    const input = [1, 2, 3, 4, 5, 6]
+      .map((n) => `<h${n}>Level</h${n}>`)
+      .join('\n');
     const expected = [1, 2, 3, 4, 5, 6]
-      .map((n) => `<h${n} id="level">Level${anchor('my-post', 'level')}</h${n}>`)
+      .map(
+        (n) => `<h${n} id="level">Level${anchor('my-post', 'level')}</h${n}>`
+      )
       .join('\n');
     expect(await run(input)).toBe(normalize(expected));
   });
@@ -135,7 +172,9 @@ describe('addHeadingAnchors (pending: src/posts/headingAnchors.ts not implemente
 
   it('computes the slug from the full textContent, including inline markup and decoded entities', async () => {
     expect(await run('<h2>Tom &amp; <code>Jerry</code> 2</h2>')).toBe(
-      normalize(`<h2 id="tom--jerry-">Tom &amp; <code>Jerry</code> 2${anchor('my-post', 'tom--jerry-')}</h2>`)
+      normalize(
+        `<h2 id="tom--jerry-">Tom &amp; <code>Jerry</code> 2${anchor('my-post', 'tom--jerry-')}</h2>`
+      )
     );
   });
 
@@ -148,12 +187,15 @@ describe('addHeadingAnchors (pending: src/posts/headingAnchors.ts not implemente
   it('only decorates top-level headings when nested ones are mixed in', async () => {
     const input = '<h2>Top</h2><blockquote><h2>Top</h2></blockquote>';
     expect(await run(input)).toBe(
-      normalize(`<h2 id="top">Top${anchor('my-post', 'top')}</h2><blockquote><h2>Top</h2></blockquote>`)
+      normalize(
+        `<h2 id="top">Top${anchor('my-post', 'top')}</h2><blockquote><h2>Top</h2></blockquote>`
+      )
     );
   });
 
   it('does not touch heading-looking text inside code blocks', async () => {
-    const input = '<pre><code class="lang-html">&lt;h2&gt;not a heading&lt;/h2&gt;</code></pre>';
+    const input =
+      '<pre><code class="lang-html">&lt;h2&gt;not a heading&lt;/h2&gt;</code></pre>';
     expect(await run(input)).toBe(normalize(input));
   });
 
@@ -162,7 +204,9 @@ describe('addHeadingAnchors (pending: src/posts/headingAnchors.ts not implemente
       '<pre><code class="lang-rust hljs"><span class="hljs-keyword">fn</span> main() {}</code></pre>';
     const input = `<p>intro <b>bold</b></p>\n<h2>Code</h2>\n${code}\n<p>outro</p>`;
     expect(await run(input)).toBe(
-      normalize(`<p>intro <b>bold</b></p>\n<h2 id="code">Code${anchor('my-post', 'code')}</h2>\n${code}\n<p>outro</p>`)
+      normalize(
+        `<p>intro <b>bold</b></p>\n<h2 id="code">Code${anchor('my-post', 'code')}</h2>\n${code}\n<p>outro</p>`
+      )
     );
   });
 
@@ -201,7 +245,8 @@ describe('addHeadingAnchors (pending: src/posts/headingAnchors.ts not implemente
   it('is applied after highlighting without changing the highlighted markup (composition)', async () => {
     const { highlightCookedCode } = await import('./highlightCode');
     const { addHeadingAnchors } = await load();
-    const cooked = '<h2>T</h2><pre><code class="lang-javascript">let a</code></pre>';
+    const cooked =
+      '<h2>T</h2><pre><code class="lang-javascript">let a</code></pre>';
     const highlighted = highlightCookedCode(cooked);
     const out = addHeadingAnchors(highlighted, 'my-post');
     expect(out).toContain('<span class="hljs-keyword">let</span>');

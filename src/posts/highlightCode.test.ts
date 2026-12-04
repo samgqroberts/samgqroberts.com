@@ -40,7 +40,11 @@ describe('highlightCookedCode', () => {
       const out = highlightCookedCode(
         wrap('lang-rust', 'fn main() {}', ' data-code-wrap="rust"')
       );
-      expect(out.startsWith('<pre data-code-wrap="rust"><code class="lang-rust hljs">')).toBe(true);
+      expect(
+        out.startsWith(
+          '<pre data-code-wrap="rust"><code class="lang-rust hljs">'
+        )
+      ).toBe(true);
       expect(out).toContain('<span class="hljs-keyword">fn</span>');
     });
 
@@ -72,7 +76,9 @@ describe('highlightCookedCode', () => {
     });
 
     it('does not double-decode: &amp;quot; in the source is the literal text "&quot;" (decodes &amp; last)', () => {
-      const out = highlightCookedCode(wrap('lang-javascript', 'x = "&amp;quot;"'));
+      const out = highlightCookedCode(
+        wrap('lang-javascript', 'x = "&amp;quot;"')
+      );
       // literal text &quot; re-escaped by hljs => &amp;quot; (inside a quoted string => &quot; around it)
       expect(out).toContain('&amp;quot;');
       expect(out).not.toMatch(/&quot;&quot;&quot;/);
@@ -92,13 +98,19 @@ describe('highlightCookedCode', () => {
   describe('blocks left byte-for-byte unchanged', () => {
     const unchanged: Array<[string, string]> = [
       ['no class on <code>', '<pre><code>let x</code></pre>'],
-      ['class without a lang-/language- token', '<pre><code class="foo">let x</code></pre>'],
+      [
+        'class without a lang-/language- token',
+        '<pre><code class="foo">let x</code></pre>'
+      ],
       ['unknown language', wrap('lang-nope', 'let x')],
       [
         'already highlighted (hljs- spans present, e.g. by a Discourse plugin)',
         '<pre><code class="lang-rust hljs"><span class="hljs-comment">// x</span></code></pre>'
       ],
-      ['<code> not inside <pre> (inline code)', '<p>use <code class="lang-javascript">let x</code> here</p>'],
+      [
+        '<code> not inside <pre> (inline code)',
+        '<p>use <code class="lang-javascript">let x</code> here</p>'
+      ],
       ['no code at all', '<p>hello <b>world</b></p>'],
       ['empty string', '']
     ];
@@ -121,7 +133,9 @@ describe('highlightCookedCode', () => {
   });
 
   it('is idempotent: running it on its own output changes nothing', () => {
-    const once = highlightCookedCode(wrap('lang-javascript', 'const a = 1 &lt; 2;'));
+    const once = highlightCookedCode(
+      wrap('lang-javascript', 'const a = 1 &lt; 2;')
+    );
     expect(highlightCookedCode(once)).toBe(once);
   });
 });

@@ -1,5 +1,5 @@
-import { defaultTreeAdapter, parseFragment } from 'parse5';
 import type { DefaultTreeAdapterMap } from 'parse5';
+import { defaultTreeAdapter, parseFragment } from 'parse5';
 
 import type { Post } from '../discourse/types';
 
@@ -21,5 +21,8 @@ export function nodeText(node: Node): string {
 
 /** Plain text of an HTML snippet: tags stripped and entities decoded. */
 export function htmlToText(html: string): string {
-  return defaultTreeAdapter.getChildNodes(parseFragment(html)).map(nodeText).join('');
+  return defaultTreeAdapter
+    .getChildNodes(parseFragment(html))
+    .map(nodeText)
+    .join('');
 }

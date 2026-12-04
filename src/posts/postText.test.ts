@@ -27,19 +27,21 @@ describe('htmlToText', () => {
   });
 
   it('decodes named and numeric entities', () => {
-    expect(htmlToText('<p>Tom &amp; Jerry &lt;3 &#39;quotes&#39; &hellip;</p>')).toBe(
-      "Tom & Jerry <3 'quotes' …"
-    );
+    expect(
+      htmlToText('<p>Tom &amp; Jerry &lt;3 &#39;quotes&#39; &hellip;</p>')
+    ).toBe("Tom & Jerry <3 'quotes' …");
   });
 
   it('does not treat decoded markup as tags', () => {
-    expect(htmlToText('<p>&lt;b&gt;not bold&lt;/b&gt;</p>')).toBe('<b>not bold</b>');
+    expect(htmlToText('<p>&lt;b&gt;not bold&lt;/b&gt;</p>')).toBe(
+      '<b>not bold</b>'
+    );
   });
 
   it('drops attributes and keeps link text', () => {
-    expect(htmlToText('<p>See <a href="/x?a=1&amp;b=2" class="y">this</a>.</p>')).toBe(
-      'See this.'
-    );
+    expect(
+      htmlToText('<p>See <a href="/x?a=1&amp;b=2" class="y">this</a>.</p>')
+    ).toBe('See this.');
   });
 
   it('copes with an unclosed element, as in a truncated first line', () => {

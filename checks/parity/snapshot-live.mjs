@@ -25,29 +25,46 @@ const get = async (p) => {
 };
 const put = (rel, buf) => {
   const f = path.resolve(out, rel);
-  if (!f.startsWith(out + path.sep)) throw new Error(`refusing to write outside outDir: ${rel}`);
+  if (!f.startsWith(out + path.sep))
+    throw new Error(`refusing to write outside outDir: ${rel}`);
   mkdirSync(path.dirname(f), { recursive: true });
   writeFileSync(f, buf);
 };
 
 const sitemap = await get('/sitemap.xml');
 put('sitemap.xml', sitemap);
-const paths = new Set(['/', '/feed.xml', '/robots.txt', '/favicon.ico', '/headshot.png', '/supervirus/index.html']);
-for (const u of parseSitemap(sitemap.toString('utf8'))) paths.add(new URL(u).pathname.replace(/\/+$/, '') || '/');
+const paths = new Set([
+  '/',
+  '/feed.xml',
+  '/robots.txt',
+  '/favicon.ico',
+  '/headshot.png',
+  '/supervirus/index.html'
+]);
+for (const u of parseSitemap(sitemap.toString('utf8')))
+  paths.add(new URL(u).pathname.replace(/\/+$/, '') || '/');
 const publicDir = path.resolve(process.argv[4] ?? 'public');
 const GENERATED = new Set(['feed.xml', 'sitemap.xml', 'robots.txt']);
 const DROPPED = new Set(['sylvershine']); // removed from the site on purpose
 const walk = (dir, rel = '') =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? walk(path.join(dir, e.name), `${rel}${e.name}/`) : [`${rel}${e.name}`]
+    e.isDirectory()
+      ? walk(path.join(dir, e.name), `${rel}${e.name}/`)
+      : [`${rel}${e.name}`]
   );
 if (existsSync(publicDir)) {
   for (const rel of walk(publicDir)) {
-    if (!GENERATED.has(rel) && !DROPPED.has(rel.split('/')[0])) paths.add(`/${rel}`);
+    if (!GENERATED.has(rel) && !DROPPED.has(rel.split('/')[0]))
+      paths.add(`/${rel}`);
   }
 }
 for (const p of paths) {
-  const rel = p === '/' ? 'index.html' : /\.[a-z0-9]+$/i.test(p) ? p.slice(1) : `${p.slice(1)}.html`;
+  const rel =
+    p === '/'
+      ? 'index.html'
+      : /\.[a-z0-9]+$/i.test(p)
+        ? p.slice(1)
+        : `${p.slice(1)}.html`;
   put(rel, await get(p));
   console.log(`saved ${p} -> ${rel}`);
 }

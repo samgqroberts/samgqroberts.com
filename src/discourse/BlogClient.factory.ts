@@ -1,7 +1,7 @@
 import { Result } from 'typescript-monads';
 
-import { getEnv } from './getEnv';
 import BlogClient from './BlogClient';
+import { getEnv } from './getEnv';
 
 export function blogClientFromEnv(): Result<BlogClient, string> {
   return getEnv()

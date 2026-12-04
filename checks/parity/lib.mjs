@@ -5,14 +5,58 @@ import * as cheerio from 'cheerio';
 export const SITE_ORIGIN = 'https://samgqroberts.com';
 
 const VOID = new Set([
-  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta',
-  'source', 'track', 'wbr'
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr'
 ]);
 const BLOCK = new Set([
-  'address', 'article', 'aside', 'blockquote', 'body', 'br', 'caption', 'dd',
-  'details', 'div', 'dl', 'dt', 'figcaption', 'figure', 'footer', 'h1', 'h2',
-  'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'li', 'main', 'ol', 'p', 'pre',
-  'section', 'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'ul'
+  'address',
+  'article',
+  'aside',
+  'blockquote',
+  'body',
+  'br',
+  'caption',
+  'dd',
+  'details',
+  'div',
+  'dl',
+  'dt',
+  'figcaption',
+  'figure',
+  'footer',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'header',
+  'hr',
+  'li',
+  'main',
+  'ol',
+  'p',
+  'pre',
+  'section',
+  'table',
+  'tbody',
+  'td',
+  'tfoot',
+  'th',
+  'thead',
+  'tr',
+  'ul'
 ]);
 const HEADING = /^h[1-6]$/;
 // Only HTML whitespace. JS \s also matches U+00A0 (nbsp), which is content.
@@ -87,8 +131,10 @@ function canonNode(node, opts, inPre, siblings, index, topLevel) {
     if (opts.dropText) return '#';
     return escText(node.data.replace(HTML_WS, ' '));
   }
-  if (node.type === 'cdata') return canonChildren(node.children || [], opts, inPre);
-  if (node.type !== 'tag' && node.type !== 'script' && node.type !== 'style') return ''; // comments etc.
+  if (node.type === 'cdata')
+    return canonChildren(node.children || [], opts, inPre);
+  if (node.type !== 'tag' && node.type !== 'script' && node.type !== 'style')
+    return ''; // comments etc.
   const name = node.name;
   if (
     opts.unwrapHljs &&
@@ -104,7 +150,12 @@ function canonNode(node, opts, inPre, siblings, index, topLevel) {
     attribs = { ...attribs };
     delete attribs.id;
     children = children.filter(
-      (c) => !(c.type === 'tag' && c.name === 'a' && /(^|\s)heading-anchor(\s|$)/.test(c.attribs.class || ''))
+      (c) =>
+        !(
+          c.type === 'tag' &&
+          c.name === 'a' &&
+          /(^|\s)heading-anchor(\s|$)/.test(c.attribs.class || '')
+        )
     );
   }
   const open = `<${name}${canonAttrs(attribs, opts)}>`;
@@ -141,7 +192,10 @@ export function diffLines(a, b) {
   const lcs = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
-      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+      lcs[i][j] =
+        a[i] === b[j]
+          ? lcs[i + 1][j + 1] + 1
+          : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
     }
   }
   const hunks = [];
@@ -169,14 +223,20 @@ export function diffLines(a, b) {
   return hunks;
 }
 
-const clip = (s, max) => (s.length > max ? `${s.slice(0, max)}...(+${s.length - max} chars)` : s);
+const clip = (s, max) =>
+  s.length > max ? `${s.slice(0, max)}...(+${s.length - max} chars)` : s;
 
 /** Inline `...ctx[-live-][+new+]ctx...` rendering of the first differing region. */
 export function describeChange(a, b, ctx = 50) {
   let p = 0;
   while (p < a.length && p < b.length && a[p] === b[p]) p++;
   let s = 0;
-  while (s < a.length - p && s < b.length - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;
+  while (
+    s < a.length - p &&
+    s < b.length - p &&
+    a[a.length - 1 - s] === b[b.length - 1 - s]
+  )
+    s++;
   const before = a.slice(Math.max(0, p - ctx), p);
   const after = a.slice(a.length - s, a.length - s + ctx);
   const aMid = a.slice(p, a.length - s);
@@ -189,25 +249,37 @@ export function describeChange(a, b, ctx = 50) {
  * textOnly: the tag skeleton (text removed) is identical, so the difference is
  * only wording => most likely a Discourse edit between the two builds.
  */
-export function compareBlocks(liveBlocks, newBlocks, skeletonLive, skeletonNew) {
+export function compareBlocks(
+  liveBlocks,
+  newBlocks,
+  skeletonLive,
+  skeletonNew
+) {
   const hunks = diffLines(liveBlocks, newBlocks);
   if (hunks.length === 0) return { equal: true, textOnly: false, lines: [] };
   const lines = [];
   for (const h of hunks) {
     const paired = Math.min(h.removed.length, h.added.length);
     for (let k = 0; k < paired; k++) {
-      lines.push(`block ${h.aIndex + k + 1} (live) -> ${h.bIndex + k + 1} (new) changed:`);
+      lines.push(
+        `block ${h.aIndex + k + 1} (live) -> ${h.bIndex + k + 1} (new) changed:`
+      );
       lines.push(`    ${describeChange(h.removed[k], h.added[k])}`);
     }
     for (let k = paired; k < h.removed.length; k++) {
-      lines.push(`block ${h.aIndex + k + 1} only in LIVE: ${clip(h.removed[k], 240)}`);
+      lines.push(
+        `block ${h.aIndex + k + 1} only in LIVE: ${clip(h.removed[k], 240)}`
+      );
     }
     for (let k = paired; k < h.added.length; k++) {
-      lines.push(`block ${h.bIndex + k + 1} only in NEW: ${clip(h.added[k], 240)}`);
+      lines.push(
+        `block ${h.bIndex + k + 1} only in NEW: ${clip(h.added[k], 240)}`
+      );
     }
   }
   const textOnly =
-    skeletonLive.length === skeletonNew.length && skeletonLive.every((x, i) => x === skeletonNew[i]);
+    skeletonLive.length === skeletonNew.length &&
+    skeletonLive.every((x, i) => x === skeletonNew[i]);
   return { equal: false, textOnly, lines };
 }
 
@@ -226,7 +298,10 @@ export function resolveUrl(value, origin = SITE_ORIGIN) {
   }
 }
 
-const metaAll = ($, selector) => $(selector).map((_, el) => $(el).attr('content') ?? '').get();
+const metaAll = ($, selector) =>
+  $(selector)
+    .map((_, el) => $(el).attr('content') ?? '')
+    .get();
 
 /** Climbs up to 2 levels looking for following sibling matching `pred`. */
 function scanFollowing($, start, pred) {
@@ -242,7 +317,8 @@ function scanFollowing($, start, pred) {
   }
   return null;
 }
-const isDateEl = (e) => DATE_RE.test(e.text().trim()) && e.children().length <= 1;
+const isDateEl = (e) =>
+  DATE_RE.test(e.text().trim()) && e.children().length <= 1;
 const isContinueLink = (e) => {
   const a = e.is('a') ? e : e.find('a').first();
   return a.length > 0 && a.text().trim() === 'Continue reading';
@@ -254,16 +330,28 @@ export function extractHead(html) {
     $,
     head: {
       lang: $('html').attr('lang') ?? null,
-      title: $('title').map((_, e) => $(e).text()).get(),
+      title: $('title')
+        .map((_, e) => $(e).text())
+        .get(),
       description: metaAll($, 'meta[name="description"]'),
       'og:title': metaAll($, 'meta[property="og:title"]'),
       'og:description': metaAll($, 'meta[property="og:description"]'),
       'og:url': metaAll($, 'meta[property="og:url"]').map((v) => resolveUrl(v)),
-      'og:image': metaAll($, 'meta[property="og:image"]').map((v) => resolveUrl(v)),
-      icon: $('link[rel="icon"]').map((_, e) => $(e).attr('href')).get(),
-      fonts: $('link[rel="stylesheet"][href*="fonts.googleapis.com"]').map((_, e) => $(e).attr('href')).get()
+      'og:image': metaAll($, 'meta[property="og:image"]').map((v) =>
+        resolveUrl(v)
+      ),
+      icon: $('link[rel="icon"]')
+        .map((_, e) => $(e).attr('href'))
+        .get(),
+      fonts: $('link[rel="stylesheet"][href*="fonts.googleapis.com"]')
+        .map((_, e) => $(e).attr('href'))
+        .get()
     },
-    nav: $('nav a').map((_, e) => `${$(e).text().replace(/\s+/g, '')} -> ${$(e).attr('href')}`).get()
+    nav: $('nav a')
+      .map(
+        (_, e) => `${$(e).text().replace(/\s+/g, '')} -> ${$(e).attr('href')}`
+      )
+      .get()
   };
 }
 
@@ -271,12 +359,19 @@ export function extractPost(html) {
   const { $, head, nav } = extractHead(html);
   const problems = [];
   const h1s = $('h1');
-  if (h1s.length !== 1) problems.push(`expected exactly one <h1>, found ${h1s.length}`);
+  if (h1s.length !== 1)
+    problems.push(`expected exactly one <h1>, found ${h1s.length}`);
   const h1 = h1s.first();
   const dateHit = h1.length ? scanFollowing($, h1, isDateEl) : null;
-  if (!dateHit) problems.push('could not find a "YYYY Month D" date element after the <h1>');
+  if (!dateHit)
+    problems.push(
+      'could not find a "YYYY Month D" date element after the <h1>'
+    );
   const containers = $('.discourse-embed-container');
-  if (containers.length !== 1) problems.push(`expected exactly one .discourse-embed-container, found ${containers.length}`);
+  if (containers.length !== 1)
+    problems.push(
+      `expected exactly one .discourse-embed-container, found ${containers.length}`
+    );
   return {
     $,
     head,
@@ -295,11 +390,19 @@ export function extractHome(html) {
   const items = [];
   $('h2').each((_, h2el) => {
     const h2 = $(h2el);
-    if (h2.closest('nav').length || h2.closest('.discourse-embed-container').length) return;
+    if (
+      h2.closest('nav').length ||
+      h2.closest('.discourse-embed-container').length
+    )
+      return;
     const dateHit = scanFollowing($, h2, isDateEl);
-    const linkHit = dateHit ? scanFollowing($, dateHit.el, isContinueLink) : null;
+    const linkHit = dateHit
+      ? scanFollowing($, dateHit.el, isContinueLink)
+      : null;
     if (!dateHit || !linkHit) {
-      problems.push(`could not extract date/"Continue reading" for <h2> "${h2.text().trim()}"`);
+      problems.push(
+        `could not extract date/"Continue reading" for <h2> "${h2.text().trim()}"`
+      );
       return;
     }
     const a = linkHit.el.is('a') ? linkHit.el : linkHit.el.find('a').first();
@@ -308,8 +411,12 @@ export function extractHome(html) {
       title: h2.text().trim(),
       href: a.attr('href') ?? '',
       date: dateHit.el.text().trim(),
-      excerptBlocks: excerptNodes.map((n) => canonBlocks({ children: [n] })[0] ?? '').filter(Boolean),
-      excerptSkeleton: excerptNodes.map((n) => canonBlocks({ children: [n] }, { dropText: true })[0] ?? '').filter(Boolean)
+      excerptBlocks: excerptNodes
+        .map((n) => canonBlocks({ children: [n] })[0] ?? '')
+        .filter(Boolean),
+      excerptSkeleton: excerptNodes
+        .map((n) => canonBlocks({ children: [n] }, { dropText: true })[0] ?? '')
+        .filter(Boolean)
     });
   });
   if (items.length === 0) problems.push('no post summaries found on home page');
@@ -321,7 +428,9 @@ export function extractHome(html) {
 // ---------------------------------------------------------------------------
 export function parseSitemap(xml) {
   const $ = cheerio.load(xml, { xmlMode: true });
-  return $('url > loc').map((_, e) => $(e).text().trim()).get();
+  return $('url > loc')
+    .map((_, e) => $(e).text().trim())
+    .get();
 }
 
 export function parseFeed(xml) {
@@ -341,7 +450,9 @@ export function parseFeed(xml) {
         title: text(it, 'title'),
         description: text(it, 'description'),
         pubDate: text(it, 'pubDate'),
-        encodedNodes: encoded.length ? cheerio.load(encoded.text(), null, false).root()[0] : null
+        encodedNodes: encoded.length
+          ? cheerio.load(encoded.text(), null, false).root()[0]
+          : null
       };
     })
     .get();
@@ -370,8 +481,12 @@ export function feedEscapingProblems(xml) {
     const re = new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g');
     let m;
     while ((m = re.exec(outside))) {
-      if (badAmp.test(m[1])) problems.push(`<${tag}> has an unescaped "&" or unknown entity: ${clip(m[1], 100)}`);
-      if (m[1].includes('<')) problems.push(`<${tag}> contains a raw "<": ${clip(m[1], 100)}`);
+      if (badAmp.test(m[1]))
+        problems.push(
+          `<${tag}> has an unescaped "&" or unknown entity: ${clip(m[1], 100)}`
+        );
+      if (m[1].includes('<'))
+        problems.push(`<${tag}> contains a raw "<": ${clip(m[1], 100)}`);
     }
   }
   return problems;
@@ -390,7 +505,10 @@ export function checkHeadingAnchors($, container, topicSlug) {
   const problems = [];
   const warnings = [];
   const root = $(container);
-  const direct = root.children().toArray().filter((n) => HEADING.test(n.name));
+  const direct = root
+    .children()
+    .toArray()
+    .filter((n) => HEADING.test(n.name));
   for (const el of direct) {
     const h = $(el);
     const clone = h.clone();
@@ -398,26 +516,39 @@ export function checkHeadingAnchors($, container, topicSlug) {
     const label = `<${el.name}> "${clone.text().trim().slice(0, 40)}"`;
     const slug = referenceHeadingSlug(clone.text());
     const id = h.attr('id');
-    if (id !== slug) problems.push(`${label}: id is ${JSON.stringify(id)}, expected ${JSON.stringify(slug)}`);
+    if (id !== slug)
+      problems.push(
+        `${label}: id is ${JSON.stringify(id)}, expected ${JSON.stringify(slug)}`
+      );
     const anchors = h.children('a.heading-anchor');
     if (anchors.length !== 1) {
-      problems.push(`${label}: expected exactly one a.heading-anchor, found ${anchors.length}`);
+      problems.push(
+        `${label}: expected exactly one a.heading-anchor, found ${anchors.length}`
+      );
       continue;
     }
     const a = anchors.first();
-    if (a.text() !== '#') problems.push(`${label}: anchor text is ${JSON.stringify(a.text())}, expected "#"`);
+    if (a.text() !== '#')
+      problems.push(
+        `${label}: anchor text is ${JSON.stringify(a.text())}, expected "#"`
+      );
     const expectedHref = `/posts/${topicSlug}${slug ? '#' + slug : ''}`;
     if (a.attr('href') !== expectedHref) {
-      problems.push(`${label}: anchor href is ${JSON.stringify(a.attr('href'))}, expected ${JSON.stringify(expectedHref)}`);
+      problems.push(
+        `${label}: anchor href is ${JSON.stringify(a.attr('href'))}, expected ${JSON.stringify(expectedHref)}`
+      );
     }
     const last = h.contents().last()[0];
-    if (last !== a[0]) problems.push(`${label}: anchor is not the last child of the heading`);
+    if (last !== a[0])
+      problems.push(`${label}: anchor is not the last child of the heading`);
   }
   root.find(':is(h1,h2,h3,h4,h5,h6)').each((_, el) => {
     if (el.parent === root[0]) return;
     const h = $(el);
     if (h.attr('id') || h.find('a.heading-anchor').length) {
-      warnings.push(`nested <${el.name}> "${h.text().trim().slice(0, 40)}" got an id/anchor; legacy behaviour only handles direct children`);
+      warnings.push(
+        `nested <${el.name}> "${h.text().trim().slice(0, 40)}" got an id/anchor; legacy behaviour only handles direct children`
+      );
     }
   });
   return { problems, warnings, count: direct.length };

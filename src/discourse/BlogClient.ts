@@ -51,9 +51,8 @@ export default class BlogClient {
   }
 
   async getBlogCategoryId(): Promise<Maybe<number>> {
-    const categoriesResponse = await this.fetch<CategoriesResponse>(
-      'categories.json'
-    );
+    const categoriesResponse =
+      await this.fetch<CategoriesResponse>('categories.json');
     if ('error_type' in categoriesResponse || 'errors' in categoriesResponse) {
       console.error(categoriesResponse);
       throw new Error(JSON.stringify(categoriesResponse));

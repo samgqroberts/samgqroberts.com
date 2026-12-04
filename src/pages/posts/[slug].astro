@@ -4,8 +4,8 @@ import type { TopicAndFirstPost } from '../../discourse/types';
 import Layout from '../../layout/Layout.astro';
 import { addHeadingAnchors } from '../../posts/headingAnchors';
 import { highlightCookedCode } from '../../posts/highlightCode';
-import PostTitle from '../../posts/PostTitle.astro';
 import { getExcerpt, htmlToText } from '../../posts/postText';
+import PostTitle from '../../posts/PostTitle.astro';
 import { postPath } from '../../site';
 
 export async function getStaticPaths() {
@@ -27,10 +27,7 @@ const { topic, post } = Astro.props as TopicAndFirstPost;
   <PostTitle title={topic.title} date={post.created_at} useH1={true} />
   <div
     class="discourse-embed-container"
-    set:html={addHeadingAnchors(
-    highlightCookedCode(post.cooked),
-    topic.slug
-  )}
+    set:html={addHeadingAnchors(highlightCookedCode(post.cooked), topic.slug)}
   />
   <div id="discourse-comments" data-topic-id={topic.id}></div>
 </Layout>

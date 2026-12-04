@@ -1,5 +1,5 @@
-import { defaultTreeAdapter, parseFragment } from 'parse5';
 import type { DefaultTreeAdapterMap } from 'parse5';
+import { defaultTreeAdapter, parseFragment } from 'parse5';
 
 import { postPath } from '../site';
 import { nodeText } from './postText';
@@ -52,7 +52,11 @@ function editsForHeading(heading: Element, topicSlug: string): Edit[] {
   const slug = getHeadingSlug(nodeText(heading));
   const idAttribute = location.attrs?.id;
   const idEdit: Edit = idAttribute
-    ? { start: idAttribute.startOffset, end: idAttribute.endOffset, text: `id="${slug}"` }
+    ? {
+        start: idAttribute.startOffset,
+        end: idAttribute.endOffset,
+        text: `id="${slug}"`
+      }
     : {
         start: location.startTag.endOffset - 1,
         end: location.startTag.endOffset - 1,
