@@ -6,6 +6,9 @@ import { getExcerpt, htmlToText } from '../posts/postText';
 import { postUrl, SITE_TITLE, SITE_URL } from '../site';
 
 function latestUpdate(posts: TopicAndFirstPost[]): Date {
+  if (posts.length === 0) {
+    throw new Error('Cannot build feed.xml: there are no published posts');
+  }
   return posts
     .map(({ post }) => new Date(post.updated_at))
     .reduce((latest, date) => (date > latest ? date : latest));

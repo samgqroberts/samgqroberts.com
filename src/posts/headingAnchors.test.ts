@@ -61,7 +61,7 @@ function legacyGetHeadingSlug(textContent: string): string {
 const anchor = (topic: string, slug: string) =>
   `<a class="heading-anchor" href="/posts/${topic}${slug ? '#' + slug : ''}">#</a>`;
 
-describe('getHeadingSlug (pending: src/posts/headingAnchors.ts not implemented yet)', () => {
+describe('getHeadingSlug', () => {
   const cases: Array<[string, string, string]> = [
     [
       'lowercases and joins words with hyphens',
@@ -121,7 +121,7 @@ describe('getHeadingSlug (pending: src/posts/headingAnchors.ts not implemented y
   });
 });
 
-describe('addHeadingAnchors (pending: src/posts/headingAnchors.ts not implemented yet)', () => {
+describe('addHeadingAnchors', () => {
   const run = async (input: string, topic = 'my-post') => {
     const { addHeadingAnchors } = await load();
     return normalize(addHeadingAnchors(input, topic));
