@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-01",
   // Required (even empty) for `wrangler preview`, which Workers Builds runs for non-trunk branches.
   "previews": {},
+  // Give branch previews a public *.workers.dev URL so they can be checked before merging.
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     // posts/<slug>.html is served at /posts/<slug>; /posts/<slug>/ redirects there.
