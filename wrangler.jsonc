@@ -3,6 +3,8 @@
   // Static-assets-only Worker: no server code, just the Astro build output.
   "name": "samgqroberts-com",
   "compatibility_date": "2026-12-01",
+  // Required (even empty) for `wrangler preview`, which Workers Builds runs for non-trunk branches.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // posts/<slug>.html is served at /posts/<slug>; /posts/<slug>/ redirects there.
