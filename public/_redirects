@@ -1,0 +1,3 @@
+# Canonical post URLs have no trailing slash; redirect permanently (Workers defaults to 307).
+/posts/:slug/ /posts/:slug 308
+/supervirus /supervirus/ 308

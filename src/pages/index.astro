@@ -1,0 +1,12 @@
+---
+import { getPublishedPosts } from '../discourse/publishedPosts';
+import Layout from '../layout/Layout.astro';
+import TopicList from '../posts/TopicList.astro';
+import { SITE_TITLE, SITE_URL } from '../site';
+
+const posts = await getPublishedPosts();
+---
+
+<Layout title="Home" description={SITE_TITLE} url={SITE_URL}>
+  <TopicList posts={posts} />
+</Layout>

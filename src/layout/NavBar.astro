@@ -1,0 +1,95 @@
+---
+import styles from './page.module.css';
+
+/**
+ * Responsive container for context and navigation links.
+ * On small screens, will display as a "top navbar" at the top of the screen, above the content.
+ *   In this case, will hide links within an expandable "nav menu."
+ * On larger screens, will display as a "left sidebar" to the left of the content.
+ */
+---
+
+<div class={styles.navbar}>
+  <div class={styles.headshotContainer}>
+    <a href="/">
+      <img src="/headshot.png" alt="In fact, me!" />
+    </a>
+  </div>
+  <!--
+    Google Material icon.
+    source: https://material.io/resources/icons/?icon=menu&style=baseline
+  -->
+  <svg
+    data-menu-icon
+    class={styles.menuIcon}
+    xmlns="http://www.w3.org/2000/svg"
+    height="24"
+    viewBox="0 0 24 24"
+    width="24"
+  >
+    <path d="M0 0h24v24H0z" fill="none"></path>
+    <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"></path>
+  </svg>
+  <nav data-nav-menu class={styles.navMenu}>
+    <ul>
+      <li class={styles.homeLink}>
+        <a href="/">Home</a>
+      </li>
+      <hr class={styles.socialsRule} />
+      <li>
+        <a href="https://twitter.com/samgqroberts">
+          <span class={styles.domain}>twitter.com</span>
+          <span class={styles.slash}>/</span>
+          <span class={styles.samgqroberts}>samgqroberts</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/samgqroberts">
+          <span class={styles.domain}>github.com</span>
+          <span class={styles.slash}>/</span>
+          <span class={styles.samgqroberts}>samgqroberts</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://www.linkedin.com/in/samgqroberts">
+          <span class={styles.domain}>linkedin.com</span>
+          <span class={styles.slash}>/</span>
+          <span class={styles.samgqroberts}>samgqroberts</span>
+        </a>
+      </li>
+      <hr class={styles.rssRule} />
+      <li>
+        <a href="/feed.xml" class={styles.rssLink}>
+          RSS
+        </a>
+      </li>
+      <hr class={styles.subscribeRule} />
+      <li>
+        <a
+          href="https://buttondown.email/samgqroberts"
+          class={styles.subscribeLink}
+        >
+          <span>Subscribe via email</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav-menu]');
+  const menuIcon = document.querySelector<SVGElement>('[data-menu-icon]');
+
+  menuIcon.addEventListener('click', () => nav.toggleAttribute('data-open'));
+
+  // The menu icon counts as "inside": otherwise pressing it would close the
+  // menu here and then its click would immediately reopen it.
+  function closeMenuOnOutsideInteraction(event: Event) {
+    const target = event.target as Node;
+    if (!nav.contains(target) && !menuIcon.contains(target)) {
+      nav.removeAttribute('data-open');
+    }
+  }
+  document.addEventListener('mousedown', closeMenuOnOutsideInteraction);
+  document.addEventListener('touchstart', closeMenuOnOutsideInteraction);
+</script>
