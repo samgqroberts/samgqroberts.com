@@ -48,6 +48,7 @@ export interface TopicResponse {
 }
 
 export interface TopicList {
+  more_topics_url?: string;
   topics: TopicItem[];
 }
 

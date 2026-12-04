@@ -1,8 +1,8 @@
-import { blogClientFromEnvOrThrow } from './BlogClient.factory';
+import BlogClient from './BlogClient';
 import type { TopicAndFirstPost } from './types';
 
 async function fetchPublishedPosts(): Promise<TopicAndFirstPost[]> {
-  const blogClient = blogClientFromEnvOrThrow();
+  const blogClient = new BlogClient();
   const topics = (await blogClient.getBlogTopics()).valueOrThrow(
     'Unable to get blog topics'
   );

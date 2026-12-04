@@ -10,17 +10,16 @@ Node: see `.node-version`.
 
 ```
 npm install
-npm run dev            # dev server (needs the env vars below)
+npm run dev            # dev server
 npm run build          # type-check, then build the static site into dist/
 npm run preview        # serve dist/ locally
 npm test               # unit tests
 npm run lint           # eslint --fix (lint.validateOnly to only check)
 ```
 
-## Environment variables
+## Discourse access
 
-- `DISCOURSE_BASE_URL`: base URL of the Discourse instance (set in `.env`).
-- `DISCOURSE_API_KEY`: Discourse API key. Never committed: put it in `.env.local` locally and in the Cloudflare Pages project's environment variables.
+The build reads Discourse's public API anonymously, so no secrets or environment variables are needed.
 
 ## Deploying
 
