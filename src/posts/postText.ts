@@ -10,15 +10,16 @@ export function getExcerpt(post: Post): string {
   return post.cooked.split('\n')[0];
 }
 
-function collectText(node: Node): string {
+/** The DOM textContent of a parse5 node: all descendant text, entities decoded. */
+export function nodeText(node: Node): string {
   if (defaultTreeAdapter.isTextNode(node)) {
     return defaultTreeAdapter.getTextNodeContent(node);
   }
   if (!defaultTreeAdapter.isElementNode(node)) return '';
-  return defaultTreeAdapter.getChildNodes(node).map(collectText).join('');
+  return defaultTreeAdapter.getChildNodes(node).map(nodeText).join('');
 }
 
 /** Plain text of an HTML snippet: tags stripped and entities decoded. */
 export function htmlToText(html: string): string {
-  return defaultTreeAdapter.getChildNodes(parseFragment(html)).map(collectText).join('');
+  return defaultTreeAdapter.getChildNodes(parseFragment(html)).map(nodeText).join('');
 }
