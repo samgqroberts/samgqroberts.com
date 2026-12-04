@@ -23,13 +23,18 @@
 /* all nested elements related to the headshot picture */
 .headshotContainer,
 .headshotContainer a,
-.headshotContainer div,
 .headshotContainer img {
   /* directly sets the height of each of these elements in relation to container.
      in effect: ensures headshot picture resizes to stay within top navbar.
      delegates pixel-height setting to ultimate container (top navbar) */
   height: 100%;
   display: block; /* ensures <a /> and <img />s respect the given height */
+}
+.headshotContainer img {
+  /* a plain <img> filling its container, as next/image layout="fill" did */
+  position: absolute;
+  inset: 0;
+  width: 100%;
 }
 .headshotContainer {
   padding: 4px; /* ensures headshot picture doesn't directly touch top or bottom of navbar */
@@ -56,7 +61,7 @@
      animate the change over 0.3 seconds */
   transition: max-height 0.3s;
 }
-.navMenu.menuOpen {
+.navMenu[data-open] {
   /* give the nav menu a max-height approximately, but a little bigger than, the fully expanded height.
      this, together with `max-height` and `transition` above will animate opening and closing
      the nav menu. */

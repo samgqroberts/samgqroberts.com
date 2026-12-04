@@ -1,13 +1,11 @@
 import { Maybe, maybe, none, some } from 'typescript-monads';
 
-import { TopicAndFirstPost } from '../TopicList';
-import {
+import type {
   CategoriesResponse,
   CategoryResponse,
   Post,
   TopicItem,
-  TopicPostsResponse,
-  TopicResponse
+  TopicPostsResponse
 } from './types';
 
 export default class BlogClient {
@@ -96,19 +94,5 @@ export default class BlogClient {
     return this.fetch<TopicPostsResponse>(`t/${topicId}/posts.json`).then((r) =>
       r.post_stream.posts.find((p) => p.post_number === 1)
     );
-  }
-
-  getTopicAndPostBySlug(slug: string): Promise<TopicAndFirstPost> {
-    return this.fetch<TopicResponse>(`t/${slug}.json`).then((topic) => ({
-      topic,
-      post: topic.post_stream.posts.find((p) => p.post_number === 1)
-    }));
-  }
-
-  async getAllBlogPostSlugs(): Promise<string[]> {
-    const blogTopics = (await this.getBlogTopics()).valueOrThrow(
-      'Could not get blog topics'
-    );
-    return blogTopics.map((t) => t.slug);
   }
 }

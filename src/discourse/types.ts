@@ -60,3 +60,8 @@ export interface CategoryResponse {
 export interface TopicPostsResponse {
   post_stream: PostStream;
 }
+
+export interface TopicAndFirstPost {
+  topic: TopicItem;
+  post: Post;
+}

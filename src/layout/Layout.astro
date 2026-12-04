@@ -1,0 +1,43 @@
+---
+import 'highlight.js/styles/github.css';
+import './globals.css';
+
+import NavBar from './NavBar.astro';
+import styles from './page.module.css';
+
+interface Props {
+  title: string;
+  description: string;
+  url: string;
+}
+
+const { title, description, url } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title} &middot; Sam Roberts</title>
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content="/headshot.png" />
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <div class={styles.page}>
+      <NavBar />
+      <div class={styles.content}>
+        <slot />
+      </div>
+    </div>
+  </body>
+</html>
