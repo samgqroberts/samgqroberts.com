@@ -34,3 +34,17 @@ const { topic, post } = Astro.props as TopicAndFirstPost;
   />
   <div id="discourse-comments" data-topic-id={topic.id}></div>
 </Layout>
+
+<script>
+  const comments = document.getElementById('discourse-comments');
+  const discourseUrl = 'https://discourse.samgqroberts.com/';
+
+  Object.assign(window, {
+    DiscourseEmbed: { discourseUrl, topicId: Number(comments.dataset.topicId) }
+  });
+  const embed = document.createElement('script');
+  embed.type = 'text/javascript';
+  embed.async = true;
+  embed.src = discourseUrl + 'javascripts/embed.js';
+  document.head.appendChild(embed);
+</script>

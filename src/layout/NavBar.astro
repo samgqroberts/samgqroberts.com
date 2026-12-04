@@ -73,3 +73,21 @@ import styles from './page.module.css';
     </ul>
   </nav>
 </div>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav-menu]');
+  const menuIcon = document.querySelector<SVGElement>('[data-menu-icon]');
+
+  menuIcon.addEventListener('click', () => nav.toggleAttribute('data-open'));
+
+  // The menu icon counts as "inside": otherwise pressing it would close the
+  // menu here and then its click would immediately reopen it.
+  function closeMenuOnOutsideInteraction(event: Event) {
+    const target = event.target as Node;
+    if (!nav.contains(target) && !menuIcon.contains(target)) {
+      nav.removeAttribute('data-open');
+    }
+  }
+  document.addEventListener('mousedown', closeMenuOnOutsideInteraction);
+  document.addEventListener('touchstart', closeMenuOnOutsideInteraction);
+</script>
