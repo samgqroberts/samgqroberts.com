@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Post-deploy smoke checks against a deployed URL (e.g. a Cloudflare Pages preview).
+# Post-deploy smoke checks against a deployed URL (e.g. a Cloudflare Workers preview).
 # Covers HTTP-level behaviour a file-level parity check cannot see.
 # Usage: checks/post-deploy.sh <base-url> [post-slug] [--production]
 #   --production  also require the Cloudflare Web Analytics beacon in the served HTML
-#                 (Pages injects it at the edge once enabled; absent on previews).
+#                 (Cloudflare injects it at the edge once enabled; absent on previews).
 #   Exit 0: no FAIL. WARN lines need a human look (see checks/post-deploy.md).
 set -u
 PRODUCTION=0
@@ -63,7 +63,7 @@ if grep -q 'class="heading-anchor"' <<<"$html"; then ok "heading anchors present
 if grep -q 'hljs-' <<<"$html"; then ok "highlighted code present (hljs spans)"; else warn "no hljs spans in this post (ok only if it has no code blocks); try a post with code, e.g. adapting-my-rust-terminal-ui-game-to-run-in-the-browser"; fi
 if grep -qi 'googletagmanager\|GTM-MNR86CN' <<<"$html"; then bad "served HTML still references Google Tag Manager (replaced by Cloudflare Web Analytics)"; else ok "no Google Tag Manager reference"; fi
 if [ "$PRODUCTION" = 1 ]; then
-  if grep -qF 'static.cloudflareinsights.com/beacon.min.js' <<<"$html"; then ok "Cloudflare Web Analytics beacon present (production)"; else bad "Cloudflare Web Analytics beacon (static.cloudflareinsights.com/beacon.min.js) missing from production HTML; enable it in the Pages project"; fi
+  if grep -qF 'static.cloudflareinsights.com/beacon.min.js' <<<"$html"; then ok "Cloudflare Web Analytics beacon present (production)"; else bad "Cloudflare Web Analytics beacon (static.cloudflareinsights.com/beacon.min.js) missing from production HTML; enable Web Analytics for samgqroberts.com in Cloudflare"; fi
 else
   if grep -qF 'static.cloudflareinsights.com/beacon.min.js' <<<"$html"; then ok "Cloudflare Web Analytics beacon present"; else echo "  SKIP  Cloudflare Web Analytics beacon (production-only; pass --production)"; fi
 fi
@@ -73,8 +73,8 @@ echo "[404 behaviour]"
 rnd="does-not-exist-$RANDOM$RANDOM"
 expect_status "/$rnd" 404 "unknown top-level path"
 expect_status "/posts/$rnd" 404 "unknown post slug"
-# Pages treats a project WITHOUT a top-level 404.html as an SPA and answers 200 + index.html for unknown paths.
-if [ "$(head_of "/$rnd" | cut -d'|' -f1)" = 200 ]; then echo "        ^ likely missing dist/404.html (Cloudflare Pages SPA fallback)"; fi
+# Without a 404.html (and not_found_handling: 404-page) unknown paths would not return a real 404.
+if [ "$(head_of "/$rnd" | cut -d'|' -f1)" = 200 ]; then echo "        ^ likely missing dist/404.html (not_found_handling must be 404-page)"; fi
 
 echo "[/supervirus]"
 # Behavioural: follow redirects from /supervirus; the final URL must end in / or /index.html

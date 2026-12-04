@@ -1,9 +1,10 @@
-# Post-deploy checklist (Cloudflare Pages preview)
+# Post-deploy checklist (Cloudflare Workers preview)
 
 Run after every preview deploy, and again on the production domain after cutover.
 
 ```
-npm run check:deployed -- https://<branch>.<project>.pages.dev [post-slug]
+npm run check:deployed -- <preview URL from the Cloudflare build, *.workers.dev> [post-slug]
+npm run check:deployed -- http://127.0.0.1:8787 [post-slug]            # local: npx wrangler dev
 npm run check:deployed -- https://samgqroberts.com [post-slug] --production   # after cutover
 npm run check:parity -- dist                       # file-level, before deploying
 ```
@@ -15,18 +16,18 @@ Baseline for "correct" is today's Vercel behaviour, noted per item.
 
 ## HTTP behaviour
 
-1. **[auto] `/posts/<slug>` returns 200 directly, no redirect.** Vercel: 200. Pages serves
+1. **[auto] `/posts/<slug>` returns 200 directly, no redirect.** Vercel: 200. Workers (`html_handling: auto-trailing-slash`) serves
    `posts/<slug>.html` at the extensionless URL, or `posts/<slug>/index.html` only via a
    trailing-slash redirect; the second layout would 308 `/posts/x` to `/posts/x/` and change
    every canonical URL and the RSS guids' targets. Check with `curl -sI`, no `-L`.
-2. **[auto] `/posts/<slug>/` is acceptable as 200 or 308 to the slashless URL.** Vercel: 308 to slashless.
-3. **[auto] `/supervirus` ends at a working game.** Vercel: 308 to `/supervirus/index.html`. No `_redirects`
-   rule is planned: Pages is expected to 308 `/supervirus` to `/supervirus/`, which serves `index.html`.
+2. **[auto] `/posts/<slug>/` is acceptable as 200 or 308 to the slashless URL.** Vercel: 308 to slashless. Workers defaults to 307, so `public/_redirects` makes it 308.
+3. **[auto] `/supervirus` ends at a working game.** Vercel: 308 to `/supervirus/index.html`. `public/_redirects`
+   308s `/supervirus` to `/supervirus/`, which serves `index.html`.
    The check is behavioural: following redirects must end in 200 at a URL ending in `/` or `/index.html`
    (the page uses relative `<script src="crafty.js">`/`app.js`, which break otherwise), and both scripts
    must return 200 resolved from that URL. **[manual]** open it and confirm the game starts (no console errors).
-4. **[auto] Unknown paths return a real 404.** Vercel: 404. Pages answers **200 + index.html for
-   every unknown path when there is no top-level `404.html`** (SPA fallback); `dist/404.html` is also
+4. **[auto] Unknown paths return a real 404.** Vercel: 404. Workers serves `dist/404.html` with a 404 only because
+   `wrangler.jsonc` sets `not_found_handling: 404-page`; `dist/404.html` is also
    asserted by the parity script. The 404 body will differ from Next's; **[manual]** check it looks acceptable.
 5. **[auto] Sylvershine is gone**: `/sylvershine/` and `/sylvershine/index.html` return 404 (feature dropped
    on purpose; no COOP/COEP headers or `_headers` needed).
@@ -40,7 +41,7 @@ Baseline for "correct" is today's Vercel behaviour, noted per item.
 
 8. **[manual] Discourse comments load on a post.** The embed script (`https://discourse.samgqroberts.com/javascripts/embed.js`,
    topic id from the page) is injected client-side into `#discourse-comments`. Discourse only embeds
-   from allowed hosts (Admin > Customize > Embedding), so on a `*.pages.dev` preview the iframe may show an
+   from allowed hosts (Admin > Customize > Embedding), so on a `*.workers.dev` preview the iframe may show an
    error or stay blank **legitimately**. To verify properly, either add the preview host to Discourse's
    embeddable hosts temporarily, or do the check on production right after cutover. Also confirm
    the topic id matches the post (open comments on 2 different posts; each must show its own thread).
@@ -63,8 +64,8 @@ Baseline for "correct" is today's Vercel behaviour, noted per item.
     375px, 800px and 1200px (take side-by-side screenshots; CSS-module class hashes will differ, which is fine).
 13. **Analytics (Cloudflare Web Analytics, replaces GTM).** **[auto]** served HTML must not reference
     `googletagmanager` / `GTM-MNR86CN`. **[auto, production only: `--production`]** served HTML contains
-    `static.cloudflareinsights.com/beacon.min.js`; Pages injects it at the edge, so it is absent on previews
-    until Web Analytics is enabled for the project. **[manual]** after cutover, confirm visits appear in the
+    `static.cloudflareinsights.com/beacon.min.js`; Cloudflare injects it at the edge for the proxied domain, so it is absent on
+    `*.workers.dev` previews and until Web Analytics is enabled for samgqroberts.com. **[manual]** after cutover, confirm visits appear in the
     Cloudflare dashboard.
 14. **[manual] Social previews**: view source on a post; `og:url`, `og:image` present. Today `og:url` is the
     relative `/posts/<slug>` and `og:image` is `/headshot.png` (relative, which scrapers generally ignore). Making
@@ -73,7 +74,7 @@ Baseline for "correct" is today's Vercel behaviour, noted per item.
 
 ## Cutover-only
 
-15. **[manual]** DNS/TLS for `samgqroberts.com` and `www` (if used) on Pages; old Vercel project kept until
+15. **[manual]** DNS/TLS for `samgqroberts.com` and `www` (if used) as custom domains on the Worker; old Vercel project kept until
     verified; RSS subscribers' URL (`/feed.xml`) unchanged; `/sitemap.xml` still resolves.
 16. **[manual]** Rebuild trigger: posts are fetched from Discourse at build time, so confirm a
-    deploy hook / scheduled build exists (Vercel had whatever trigger you used; Pages does not inherit it).
+    deploy hook / scheduled build exists (decision: manual "retry build" in the Cloudflare dashboard after publishing).

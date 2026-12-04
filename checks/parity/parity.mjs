@@ -33,6 +33,8 @@ const BYTE_COMPARED = [
 ];
 // public/ files that the site generates at build time (covered by their own checks)
 const GENERATED_PUBLIC = new Set(['feed.xml', 'sitemap.xml', 'robots.txt']);
+// public/ files that configure the Cloudflare host rather than being served (checked by check:deployed)
+const HOST_CONFIG_PUBLIC = new Set(['_redirects']);
 // Dropped from the site on purpose: must not be compared and must not be in dist.
 const DROPPED_DIRS = ['sylvershine'];
 const REMOVED_ANALYTICS = [/GTM-MNR86CN/, /googletagmanager/i];
@@ -503,14 +505,14 @@ function checkBuildShape() {
       fail(scope, `dist/${d} must NOT exist (feature was removed on purpose)`);
     else pass();
   }
-  // Pages only returns real 404s when a top-level 404.html exists (else SPA fallback: 200 + index.html).
+  // Workers' not_found_handling: 404-page needs a top-level 404.html to return real 404s.
   if (existsSync(path.join(opt.dist, '404.html'))) pass();
   else
     fail(
       scope,
-      'dist/404.html missing: Cloudflare Pages would answer unknown paths with 200 + index.html'
+      'dist/404.html missing: unknown paths would not get a real 404 page'
     );
-  // GTM was replaced by Cloudflare Web Analytics, which Pages injects at the edge: no analytics code in the build.
+  // GTM was replaced by Cloudflare Web Analytics, which Cloudflare injects at the edge: no analytics code in the build.
   const stack = [opt.dist];
   while (stack.length) {
     const dir = stack.pop();
@@ -552,6 +554,7 @@ async function checkPublicFiles() {
   const files = walk(opt.publicDir).filter(
     (rel) =>
       !GENERATED_PUBLIC.has(rel) &&
+      !HOST_CONFIG_PUBLIC.has(rel) &&
       !DROPPED_DIRS.includes(rel.split(path.sep)[0])
   );
   for (const rel of files) {

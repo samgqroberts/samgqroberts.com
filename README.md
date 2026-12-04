@@ -2,7 +2,7 @@ Check it out at [samgqroberts.com](https://samgqroberts.com)!
 
 ---
 
-A static [Astro](https://astro.build) site hosted on [Cloudflare Pages](https://pages.cloudflare.com). Blog posts are written in a [Discourse](https://discourse.samgqroberts.com) forum and pulled in at build time.
+A static [Astro](https://astro.build) site hosted on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) as static assets. Blog posts are written in a [Discourse](https://discourse.samgqroberts.com) forum and pulled in at build time.
 
 ## Development
 
@@ -23,9 +23,11 @@ The build reads Discourse's public API anonymously, so no secrets or environment
 
 ## Deploying
 
-Cloudflare Pages builds from this repo through its Git integration: build command `npm run build`, output directory `dist`.
+Cloudflare Workers Builds builds from this repo through its Git integration: build command `npm run build`, deploy command `npx wrangler deploy` (production branch `trunk`), and `npx wrangler versions upload` for preview branches. `wrangler.jsonc` serves `dist/` as static assets with no server code; `public/_redirects` makes the trailing-slash redirects permanent.
 
-The site is static, so **publishing or editing a post on Discourse does not update the site until you redeploy** (retry the latest deployment in the Cloudflare dashboard, or push a commit).
+Run `npm run build && npx wrangler dev` to serve the build locally with Cloudflare's routing.
+
+The site is static, so **publishing or editing a post on Discourse does not update the site until you redeploy** (retry the latest build in the Cloudflare dashboard, or push a commit).
 
 ## Checks
 
