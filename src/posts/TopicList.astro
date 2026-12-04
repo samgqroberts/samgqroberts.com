@@ -1,0 +1,22 @@
+---
+import type { TopicAndFirstPost } from '../discourse/types';
+import { postPath } from '../site';
+import PostTitle from './PostTitle.astro';
+import { getExcerpt } from './postText';
+
+interface Props {
+  posts: TopicAndFirstPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.map(({ topic, post }) => (
+    <>
+      <PostTitle title={topic.title} date={post.created_at} useH1={false} />
+      <div set:html={getExcerpt(post)} />
+      <a href={postPath(topic.slug)}>Continue reading</a>
+    </>
+  ))
+}

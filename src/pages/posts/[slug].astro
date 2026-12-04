@@ -1,0 +1,32 @@
+---
+import { getPublishedPosts } from '../../discourse/publishedPosts';
+import type { TopicAndFirstPost } from '../../discourse/types';
+import Layout from '../../layout/Layout.astro';
+import { highlightCookedCode } from '../../posts/highlightCode';
+import PostTitle from '../../posts/PostTitle.astro';
+import { getExcerpt, htmlToText } from '../../posts/postText';
+import { postPath } from '../../site';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map(({ topic, post }) => ({
+    params: { slug: topic.slug },
+    props: { topic, post }
+  }));
+}
+
+const { topic, post } = Astro.props as TopicAndFirstPost;
+---
+
+<Layout
+  title={topic.title}
+  description={htmlToText(getExcerpt(post))}
+  url={postPath(topic.slug)}
+>
+  <PostTitle title={topic.title} date={post.created_at} useH1={true} />
+  <div
+    class="discourse-embed-container"
+    set:html={highlightCookedCode(post.cooked)}
+  />
+  <div id="discourse-comments" data-topic-id={topic.id}></div>
+</Layout>

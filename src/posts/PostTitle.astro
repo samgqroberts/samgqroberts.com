@@ -1,0 +1,25 @@
+---
+import styles from './PostTitle.module.css';
+
+interface Props {
+  title: string;
+  date: string;
+  useH1: boolean;
+}
+
+const { title, date, useH1 } = Astro.props;
+const Heading = useH1 ? 'h1' : 'h2';
+
+// UTC so the rendered date does not depend on the timezone of the build machine.
+const dateParts = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+}).formatToParts(new Date(date));
+const part = (type: string) => dateParts.find((p) => p.type === type).value;
+const formattedDate = `${part('year')} ${part('month')} ${part('day')}`;
+---
+
+<Heading>{title}</Heading>
+<div class={styles.date}>{formattedDate}</div>
