@@ -38,6 +38,11 @@ const HOST_CONFIG_PUBLIC = new Set(['_redirects']);
 // Dropped from the site on purpose: must not be compared and must not be in dist.
 const DROPPED_DIRS = ['sylvershine'];
 const REMOVED_ANALYTICS = [/GTM-MNR86CN/, /googletagmanager/i];
+// Cloudflare Web Analytics replaced GTM; the build adds its beacon to every site page.
+const WEB_ANALYTICS_BEACON =
+  'src="https://static.cloudflareinsights.com/beacon.min.js"';
+// Static pages copied from public/ that don't use the site layout.
+const NON_LAYOUT_HTML_DIRS = ['supervirus'];
 // Live renders dates in UTC; the new build renders them in the author's
 // timezone (US Eastern) on purpose. Posts published in the US evening move back
 // a day. Listed explicitly so any other date change still fails.
@@ -512,7 +517,7 @@ function checkBuildShape() {
       scope,
       'dist/404.html missing: unknown paths would not get a real 404 page'
     );
-  // GTM was replaced by Cloudflare Web Analytics, which Cloudflare injects at the edge: no analytics code in the build.
+  // GTM was replaced by Cloudflare Web Analytics: no GTM anywhere, and the beacon on every site page.
   const stack = [opt.dist];
   while (stack.length) {
     const dir = stack.pop();
@@ -524,13 +529,25 @@ function checkBuildShape() {
         statSync(f).size < 5e6
       ) {
         const text = readFileSync(f, 'utf8');
+        const rel = path.relative(opt.dist, f);
         const hit = REMOVED_ANALYTICS.find((re) => re.test(text));
         if (hit)
           fail(
             'analytics',
-            `Google Tag Manager reference (${hit}) found in dist/${path.relative(opt.dist, f)}; GTM was replaced by Cloudflare Web Analytics`
+            `Google Tag Manager reference (${hit}) found in dist/${rel}; GTM was replaced by Cloudflare Web Analytics`
           );
         else pass();
+        const isLayoutPage =
+          e.name.endsWith('.html') &&
+          !NON_LAYOUT_HTML_DIRS.includes(rel.split(path.sep)[0]);
+        if (isLayoutPage) {
+          if (text.includes(WEB_ANALYTICS_BEACON)) pass();
+          else
+            fail(
+              'analytics',
+              `Cloudflare Web Analytics beacon missing from dist/${rel}`
+            );
+        }
       }
     }
   }

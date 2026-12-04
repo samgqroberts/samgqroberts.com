@@ -5,7 +5,7 @@ Run after every preview deploy, and again on the production domain after cutover
 ```
 npm run check:deployed -- <preview URL from the Cloudflare build, *.workers.dev> [post-slug]
 npm run check:deployed -- http://127.0.0.1:8787 [post-slug]            # local: npx wrangler dev
-npm run check:deployed -- https://samgqroberts.com [post-slug] --production   # after cutover
+npm run check:deployed -- https://samgqroberts.com [post-slug]   # production
 npm run check:parity -- dist                       # file-level, before deploying
 ```
 
@@ -63,9 +63,9 @@ Baseline for "correct" is today's Vercel behaviour, noted per item.
 12. **[manual] Layout/fonts**: Work Sans loads, headshot shows, sidebar/top-bar layout matches production at
     375px, 800px and 1200px (take side-by-side screenshots; CSS-module class hashes will differ, which is fine).
 13. **Analytics (Cloudflare Web Analytics, replaces GTM).** **[auto]** served HTML must not reference
-    `googletagmanager` / `GTM-MNR86CN`. **[auto, production only: `--production`]** served HTML contains
-    `static.cloudflareinsights.com/beacon.min.js`; Cloudflare injects it at the edge for the proxied domain, so it is absent on
-    `*.workers.dev` previews and until Web Analytics is enabled for samgqroberts.com. **[manual]** after cutover, confirm visits appear in the
+    `googletagmanager` / `GTM-MNR86CN`. **[auto]** served HTML contains
+    `static.cloudflareinsights.com/beacon.min.js`. The site layout adds it at build time (Cloudflare's automatic
+    injection did not add it to this Worker's responses), so previews have it too. **[manual]** confirm visits appear in the
     Cloudflare dashboard.
 14. **[manual] Social previews**: view source on a post; `og:url`, `og:image` present. Today `og:url` is the
     relative `/posts/<slug>` and `og:image` is `/headshot.png` (relative, which scrapers generally ignore). Making

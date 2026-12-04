@@ -1,20 +1,13 @@
 #!/usr/bin/env bash
 # Post-deploy smoke checks against a deployed URL (e.g. a Cloudflare Workers preview).
 # Covers HTTP-level behaviour a file-level parity check cannot see.
-# Usage: checks/post-deploy.sh <base-url> [post-slug] [--production]
-#   --production  also require the Cloudflare Web Analytics beacon in the served HTML
-#                 (Cloudflare injects it at the edge once enabled; absent on previews).
+# Usage: checks/post-deploy.sh <base-url> [post-slug]
 #   Exit 0: no FAIL. WARN lines need a human look (see checks/post-deploy.md).
 set -u
-PRODUCTION=0
-POSITIONAL=()
-for a in "$@"; do
-  if [ "$a" = "--production" ]; then PRODUCTION=1; else POSITIONAL+=("$a"); fi
-done
-BASE="${POSITIONAL[0]:-}"
-[ -n "$BASE" ] || { echo "usage: $0 <base-url> [post-slug] [--production]" >&2; exit 2; }
+BASE="${1:-}"
+[ -n "$BASE" ] || { echo "usage: $0 <base-url> [post-slug]" >&2; exit 2; }
 BASE="${BASE%/}"
-SLUG="${POSITIONAL[1]:-}"
+SLUG="${2:-}"
 FAILS=0
 ok()   { echo "  PASS  $*"; }
 bad()  { echo "  FAIL  $*"; FAILS=$((FAILS + 1)); }
@@ -62,11 +55,7 @@ done
 if grep -q 'class="heading-anchor"' <<<"$html"; then ok "heading anchors present in static HTML"; else warn "no heading anchors in this post (ok only if it has no headings)"; fi
 if grep -q 'hljs-' <<<"$html"; then ok "highlighted code present (hljs spans)"; else warn "no hljs spans in this post (ok only if it has no code blocks); try a post with code, e.g. adapting-my-rust-terminal-ui-game-to-run-in-the-browser"; fi
 if grep -qi 'googletagmanager\|GTM-MNR86CN' <<<"$html"; then bad "served HTML still references Google Tag Manager (replaced by Cloudflare Web Analytics)"; else ok "no Google Tag Manager reference"; fi
-if [ "$PRODUCTION" = 1 ]; then
-  if grep -qF 'static.cloudflareinsights.com/beacon.min.js' <<<"$html"; then ok "Cloudflare Web Analytics beacon present (production)"; else bad "Cloudflare Web Analytics beacon (static.cloudflareinsights.com/beacon.min.js) missing from production HTML; enable Web Analytics for samgqroberts.com in Cloudflare"; fi
-else
-  if grep -qF 'static.cloudflareinsights.com/beacon.min.js' <<<"$html"; then ok "Cloudflare Web Analytics beacon present"; else echo "  SKIP  Cloudflare Web Analytics beacon (production-only; pass --production)"; fi
-fi
+if grep -qF 'static.cloudflareinsights.com/beacon.min.js' <<<"$html"; then ok "Cloudflare Web Analytics beacon present"; else bad "Cloudflare Web Analytics beacon (static.cloudflareinsights.com/beacon.min.js) missing from served HTML"; fi
 if grep -q 'embed.js\|DiscourseEmbed' <<<"$html"; then ok "Discourse embed bootstrap present in HTML"; else warn "Discourse embed bootstrap not in HTML (fine if inside an external JS file; verify in browser)"; fi
 
 echo "[404 behaviour]"

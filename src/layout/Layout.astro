@@ -2,6 +2,7 @@
 import 'highlight.js/styles/github.css';
 import './globals.css';
 
+import { WEB_ANALYTICS_TOKEN } from '../site';
 import NavBar from './NavBar.astro';
 import styles from './page.module.css';
 
@@ -31,6 +32,18 @@ const { title, description, url } = Astro.props;
     <meta property="og:url" content={url} />
     <meta property="og:image" content="/headshot.png" />
     <meta name="description" content={description} />
+    {
+      // Added in the build: Cloudflare's automatic injection did not add it
+      // to this Worker's responses. Left out of `astro dev`.
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: WEB_ANALYTICS_TOKEN })}
+        />
+      )
+    }
   </head>
   <body>
     <div class={styles.page}>
