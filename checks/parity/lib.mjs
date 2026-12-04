@@ -343,8 +343,12 @@ export function extractHead(html) {
       icon: $('link[rel="icon"]')
         .map((_, e) => $(e).attr('href'))
         .get(),
-      fonts: $('link[rel="stylesheet"][href*="fonts.googleapis.com"]')
-        .map((_, e) => $(e).attr('href'))
+      // Next inlined the Google Fonts CSS at build time as <style data-href=URL>;
+      // Astro links it. Both load the same stylesheet URL.
+      fonts: $(
+        'link[rel="stylesheet"][href*="fonts.googleapis.com"], style[data-href*="fonts.googleapis.com"]'
+      )
+        .map((_, e) => $(e).attr('href') ?? $(e).attr('data-href'))
         .get()
     },
     nav: $('nav a')

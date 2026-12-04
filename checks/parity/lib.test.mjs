@@ -162,6 +162,16 @@ describe('page extraction', () => {
     expect(h.items.map((i) => i.href)).toEqual(['/posts/a']);
     expect(h.problems.join()).toMatch(/"B"/);
   });
+  it('reads the fonts URL from a <link> (Astro) or an inlined <style data-href> (Next)', () => {
+    const url = 'https://fonts.googleapis.com/css2?family=Work+Sans';
+    const body = '<h1>T</h1><div class="discourse-embed-container"></div>';
+    const withLink = extractPost(
+      `<link rel="stylesheet" href="${url}">${body}`
+    );
+    const withStyle = extractPost(`<style data-href="${url}"></style>${body}`);
+    expect(withLink.head.fonts).toEqual([url]);
+    expect(withStyle.head.fonts).toEqual([url]);
+  });
   it('home extraction handles posts wrapped in <article>', () => {
     const home =
       '<article><h2>A</h2><div>2026 May 1</div><div><p>ea</p></div><a href="/posts/a">Continue reading</a></article>';
