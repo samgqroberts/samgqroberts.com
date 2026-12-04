@@ -23,7 +23,7 @@ The build reads Discourse's public API anonymously, so no secrets or environment
 
 ## Deploying
 
-Cloudflare Workers Builds builds from this repo through its Git integration: build command `npm run build`, deploy command `npx wrangler deploy` (production branch `trunk`), and `npx wrangler versions upload` for preview branches. `wrangler.jsonc` serves `dist/` as static assets with no server code; `public/_redirects` makes the trailing-slash redirects permanent.
+Cloudflare Workers Builds builds from this repo through its Git integration: build command `npm run build`, deploy command `npx wrangler deploy` (production branch `trunk`), and `npx wrangler preview` for other branches (each gets a `*.workers.dev` preview URL). `wrangler.jsonc` serves `dist/` as static assets with no server code; `public/_redirects` makes the trailing-slash redirects permanent.
 
 Run `npm run build && npx wrangler dev` to serve the build locally with Cloudflare's routing.
 
