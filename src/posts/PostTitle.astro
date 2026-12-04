@@ -1,4 +1,5 @@
 ---
+import { AUTHOR_TIME_ZONE } from '../site';
 import styles from './PostTitle.module.css';
 
 interface Props {
@@ -10,9 +11,10 @@ interface Props {
 const { title, date, useH1 } = Astro.props;
 const Heading = useH1 ? 'h1' : 'h2';
 
-// UTC so the rendered date does not depend on the timezone of the build machine.
+// A fixed zone so the rendered date does not depend on the build machine, and
+// the author's zone so it shows the day the post was actually published.
 const dateParts = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'UTC',
+  timeZone: AUTHOR_TIME_ZONE,
   year: 'numeric',
   month: 'long',
   day: 'numeric'
