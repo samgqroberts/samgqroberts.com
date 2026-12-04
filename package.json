@@ -18,8 +18,7 @@
     "@astrojs/rss": "^4.0.20",
     "astro": "^7.4.14",
     "highlight.js": "^11.11.1",
-    "parse5": "^8.1.1",
-    "typescript-monads": "^5.0.0"
+    "parse5": "^8.1.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

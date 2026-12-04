@@ -38,15 +38,6 @@ export interface PostStream {
   posts: Post[];
 }
 
-export interface TopicResponse {
-  post_stream: PostStream;
-  id: number;
-  title: string;
-  created_at: string;
-  slug: string;
-  tags?: string[] | undefined;
-}
-
 export interface TopicList {
   more_topics_url?: string;
   topics: TopicItem[];
